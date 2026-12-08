@@ -1,0 +1,55 @@
+@inject TaskService TaskService
+@inject NavigationManager Nav
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Новая задача</h5>
+
+        <div class="input-group">
+            <input class="form-control"
+                   placeholder="Название задачи"
+                   @bind="_title"
+                   @bind:event="oninput"
+                   @onkeydown="OnKeyDown" />
+            <button class="btn btn-primary" @onclick="AddTask">Добавить</button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <div class="text-danger mt-2">@_error</div>
+        }
+    </div>
+</div>
+
+@code {
+    private string _title = string.Empty;
+    private string _error;
+
+    private void AddTask()
+    {
+        if (string.IsNullOrWhiteSpace(_title))
+        {
+            _error = "Название задачи не может быть пустым.";
+            return;
+        }
+
+        if (!TaskService.Add(_title))
+        {
+            _error = "Не удалось добавить задачу.";
+            return;
+        }
+
+        _title = string.Empty;
+        _error = null;
+
+        Nav.NavigateTo("/");
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddTask();
+        }
+    }
+}

@@ -1,0 +1,54 @@
+@page "/task/{id:guid}"
+@inject TaskService TaskService
+@inject NavigationManager Nav
+
+<PageTitle>Детали задачи</PageTitle>
+
+<h1>Детали задачи</h1>
+
+@if (_task == null)
+{
+    <div class="alert alert-warning">Задача не найдена.</div>
+}
+else
+{
+    <div class="card" style="max-width: 600px;">
+        <div class="card-body">
+            <h5 class="card-title">@_task.Title</h5>
+            <p class="card-text">
+                Статус:
+                @if (_task.IsCompleted)
+                {
+                    <span class="badge bg-success">Выполнена</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">В работе</span>
+                }
+            </p>
+            <p class="card-text">
+                <small class="text-muted">Создана: @_task.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</small>
+            </p>
+            <p class="card-text"><small class="text-muted">Идентификатор: @_task.Id</small></p>
+        </div>
+    </div>
+}
+
+<button class="btn btn-secondary mt-3" @onclick="GoBack">Назад к списку</button>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private TaskItem _task;
+
+    protected override void OnParametersSet()
+    {
+        _task = TaskService.Find(Id);
+    }
+
+    private void GoBack()
+    {
+        Nav.NavigateTo("/");
+    }
+}
